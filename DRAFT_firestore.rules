@@ -1,0 +1,310 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'prem.yadav.21.12.2006@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isRegisteredAgent() {
+      return isSignedIn() && exists(/databases/$(database)/documents/delivery_agents/$(request.auth.uid));
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidCustomerProfile(data) {
+      return data.keys().hasAll([
+        'uid',
+        'name',
+        'phone',
+        'phoneVerified',
+        'city',
+        'savedAddress',
+        'cartQty',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'name',
+        'phone',
+        'phoneVerified',
+        'city',
+        'savedAddress',
+        'cartQty',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+      data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 24 &&
+      data.phoneVerified is bool &&
+      data.city is string && data.city.size() >= 1 && data.city.size() <= 30 && (data.city == 'Hisar' || data.city == 'Kolkata' || data.city == 'Other') &&
+      data.savedAddress is string && data.savedAddress.size() >= 0 && data.savedAddress.size() <= 300 &&
+      data.cartQty is int && data.cartQty >= 1 && data.cartQty <= 50 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidDeliveryAgent(data) {
+      return data.keys().hasAll([
+        'uid',
+        'name',
+        'phone',
+        'city',
+        'vehicle',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'name',
+        'phone',
+        'city',
+        'vehicle',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+      data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 24 &&
+      data.city is string && data.city.size() >= 1 && data.city.size() <= 30 && (data.city == 'Hisar' || data.city == 'Kolkata' || data.city == 'Other') &&
+      data.vehicle is string && data.vehicle.size() >= 1 && data.vehicle.size() <= 40 &&
+      data.status is string && data.status.size() >= 1 && data.status.size() <= 20 && (data.status == 'available' || data.status == 'busy' || data.status == 'offline') &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidDeliveryOrder(data) {
+      return data.keys().hasAll([
+        'orderCode',
+        'customerId',
+        'customerName',
+        'customerPhone',
+        'city',
+        'addressNotes',
+        'qty',
+        'subtotal',
+        'deliveryFee',
+        'total',
+        'status',
+        'assignedAgentId',
+        'assignedAgentName',
+        'assignedAgentPhone',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'orderCode',
+        'customerId',
+        'customerName',
+        'customerPhone',
+        'city',
+        'addressNotes',
+        'qty',
+        'subtotal',
+        'deliveryFee',
+        'total',
+        'status',
+        'assignedAgentId',
+        'assignedAgentName',
+        'assignedAgentPhone',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.orderCode is string && data.orderCode.size() >= 3 && data.orderCode.size() <= 20 && data.orderCode.matches('^[A-Z0-9\\-]+$') &&
+      data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128 && data.customerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+      data.customerPhone is string && data.customerPhone.size() >= 5 && data.customerPhone.size() <= 24 &&
+      data.city is string && data.city.size() >= 1 && data.city.size() <= 30 && (data.city == 'Hisar' || data.city == 'Kolkata' || data.city == 'Other') &&
+      data.addressNotes is string && data.addressNotes.size() >= 1 && data.addressNotes.size() <= 300 &&
+      data.qty is int && data.qty >= 1 && data.qty <= 50 &&
+      data.subtotal is int && data.subtotal >= 50 && data.subtotal <= 5000 &&
+      data.deliveryFee is int && (data.deliveryFee == 0 || data.deliveryFee == 40) &&
+      data.total is int && data.total == data.subtotal + data.deliveryFee &&
+      data.status is string && data.status.size() >= 1 && data.status.size() <= 30 && (
+        data.status == 'pending' ||
+        data.status == 'assigned' ||
+        data.status == 'out_for_delivery' ||
+        data.status == 'delivered' ||
+        data.status == 'cancelled'
+      ) &&
+      data.assignedAgentId is string && data.assignedAgentId.size() >= 0 && data.assignedAgentId.size() <= 128 &&
+      data.assignedAgentName is string && data.assignedAgentName.size() >= 0 && data.assignedAgentName.size() <= 80 &&
+      data.assignedAgentPhone is string && data.assignedAgentPhone.size() >= 0 && data.assignedAgentPhone.size() <= 24 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // 4. Collection: /customer_profiles/{customerId}
+    match /customer_profiles/{customerId} {
+      allow get: if isSignedIn() && isValidId(customerId) && (
+        request.auth.uid == customerId || isAdmin()
+      );
+
+      allow list: if isSignedIn() && (
+        existing().uid == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(customerId) &&
+        isValidCustomerProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        customerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(customerId) &&
+        isValidCustomerProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            request.auth.uid == customerId &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name',
+              'phone',
+              'phoneVerified',
+              'city',
+              'savedAddress',
+              'cartQty',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(customerId);
+    }
+
+    // 5. Collection: /delivery_agents/{agentId}
+    match /delivery_agents/{agentId} {
+      allow get: if isSignedIn() && isValidId(agentId) && (
+        request.auth.uid == agentId || isRegisteredAgent() || isAdmin()
+      );
+
+      allow list: if isSignedIn() && (
+        existing().uid == request.auth.uid || isRegisteredAgent() || isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(agentId) &&
+        isValidDeliveryAgent(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        agentId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(agentId) &&
+        isValidDeliveryAgent(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            request.auth.uid == agentId &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name',
+              'phone',
+              'city',
+              'vehicle',
+              'status',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(agentId);
+    }
+
+    // 6. Collection: /delivery_orders/{orderId}
+    match /delivery_orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (
+        existing().customerId == request.auth.uid ||
+        existing().assignedAgentId == request.auth.uid ||
+        isRegisteredAgent() ||
+        isAdmin()
+      );
+
+      allow list: if isSignedIn() && (
+        existing().customerId == request.auth.uid ||
+        existing().assignedAgentId == request.auth.uid ||
+        isRegisteredAgent() ||
+        isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(orderId) &&
+        isValidDeliveryOrder(incoming()) &&
+        incoming().customerId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().assignedAgentId == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(orderId) &&
+        isValidDeliveryOrder(incoming()) &&
+        incoming().orderCode == existing().orderCode &&
+        incoming().customerId == existing().customerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          // Action 1: Registered Delivery Agent claims or updates delivery status (only when not terminal)
+          (
+            existing().status != 'delivered' &&
+            existing().status != 'cancelled' &&
+            isRegisteredAgent() &&
+            (existing().assignedAgentId == '' || existing().assignedAgentId == request.auth.uid) &&
+            incoming().assignedAgentId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'assignedAgentId',
+              'assignedAgentName',
+              'assignedAgentPhone',
+              'updatedAt'
+            ])
+          ) ||
+          // Action 2: Customer cancels their own pending order
+          (
+            existing().status == 'pending' &&
+            existing().customerId == request.auth.uid &&
+            incoming().status == 'cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+  }
+}

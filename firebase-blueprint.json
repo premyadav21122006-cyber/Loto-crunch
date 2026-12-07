@@ -1,0 +1,258 @@
+{
+  "entities": {
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "Saved customer profile with verified WhatsApp phone, saved address, and persistent cart quantity.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the customer",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Customer full name",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "description": "Customer WhatsApp phone number verified via OTP",
+          "minLength": 5,
+          "maxLength": 24
+        },
+        "phoneVerified": {
+          "type": "boolean",
+          "description": "Whether the WhatsApp OTP has been verified"
+        },
+        "city": {
+          "type": "string",
+          "description": "Default delivery city",
+          "enum": ["Hisar", "Kolkata", "Other"],
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "savedAddress": {
+          "type": "string",
+          "description": "Saved street address and delivery notes",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "cartQty": {
+          "type": "integer",
+          "description": "Saved cart quantity of 21g Magic Masala packets (1 to 50)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of first registration"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile or cart update"
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "phone",
+        "phoneVerified",
+        "city",
+        "savedAddress",
+        "cartQty",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DeliveryAgent": {
+      "title": "DeliveryAgent",
+      "description": "A registered delivery agent for Loto Crunch across Hisar & Kolkata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the agent",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the delivery agent",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "description": "WhatsApp / mobile contact number of the delivery agent",
+          "minLength": 5,
+          "maxLength": 24
+        },
+        "city": {
+          "type": "string",
+          "description": "Assigned operating city",
+          "enum": ["Hisar", "Kolkata", "Other"],
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "vehicle": {
+          "type": "string",
+          "description": "Delivery vehicle type (Bike, Scooter, Cycle)",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "description": "Current duty availability status",
+          "enum": ["available", "busy", "offline"],
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of agent registration"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last status update"
+        }
+      },
+      "required": ["uid", "name", "phone", "city", "vehicle", "status", "createdAt", "updatedAt"]
+    },
+    "DeliveryOrder": {
+      "title": "DeliveryOrder",
+      "description": "A customer makhana order dispatched to the Loto Crunch delivery fleet.",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "description": "Human-readable order code (e.g. LC-8492)",
+          "minLength": 3,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Creator UID of the order",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Customer display name",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "customerPhone": {
+          "type": "string",
+          "description": "Customer WhatsApp / phone number",
+          "minLength": 5,
+          "maxLength": 24
+        },
+        "city": {
+          "type": "string",
+          "description": "Delivery city",
+          "enum": ["Hisar", "Kolkata", "Other"],
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "addressNotes": {
+          "type": "string",
+          "description": "Delivery address and payment instructions",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "qty": {
+          "type": "integer",
+          "description": "Number of 21g Magic Masala packets ordered"
+        },
+        "subtotal": {
+          "type": "integer",
+          "description": "Order subtotal in INR"
+        },
+        "deliveryFee": {
+          "type": "integer",
+          "description": "Delivery fee in INR (0 for 10+ packets, 40 otherwise)"
+        },
+        "total": {
+          "type": "integer",
+          "description": "Total amount in INR"
+        },
+        "status": {
+          "type": "string",
+          "description": "Delivery lifecycle status",
+          "enum": ["pending", "assigned", "out_for_delivery", "delivered", "cancelled"],
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "assignedAgentId": {
+          "type": "string",
+          "description": "UID of assigned delivery agent (or empty string if unassigned)",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "assignedAgentName": {
+          "type": "string",
+          "description": "Name of assigned delivery agent",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "assignedAgentPhone": {
+          "type": "string",
+          "description": "Phone number of assigned delivery agent",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was placed"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was last updated"
+        }
+      },
+      "required": [
+        "orderCode",
+        "customerId",
+        "customerName",
+        "customerPhone",
+        "city",
+        "addressNotes",
+        "qty",
+        "subtotal",
+        "deliveryFee",
+        "total",
+        "status",
+        "assignedAgentId",
+        "assignedAgentName",
+        "assignedAgentPhone",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/customer_profiles/{customerId}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "Saved customer details, verified WhatsApp phone, and persistent cart."
+    },
+    "/delivery_agents/{agentId}": {
+      "schema": { "$ref": "#/entities/DeliveryAgent" },
+      "description": "Registered delivery agents for Hisar and Kolkata dispatch."
+    },
+    "/delivery_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/DeliveryOrder" },
+      "description": "Live makhana delivery orders tracked by customers, delivery agents, and roastery admin."
+    }
+  }
+}

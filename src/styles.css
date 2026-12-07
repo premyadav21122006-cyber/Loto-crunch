@@ -1,0 +1,265 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Loto Crunch design system.
+ * Palette: forest green #14281E, cream #F5EFE6, ivory #FAF6F0,
+ * warm amber #F59E0B, sage #8A9E85.
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Brand palette */
+  --color-forest: #14281e;
+  --color-pine: #1e3a2c;
+  --color-leaf: #2e5b41;
+  --color-sage: #8a9e85;
+  --color-cream: #f5efe6;
+  --color-ivory: #faf6f0;
+  --color-amber: #f59e0b;
+  --color-amber-soft: #fcd34d;
+  --color-kraft: #d9c9a8;
+
+  --font-display: "Bricolage Grotesque", "DM Sans", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+  --font-hand: "Caveat", cursive;
+}
+
+:root {
+  --radius: 0.875rem;
+  --background: oklch(0.975 0.012 85);
+  --foreground: #14281e;
+  --card: #faf6f0;
+  --card-foreground: #14281e;
+  --popover: #faf6f0;
+  --popover-foreground: #14281e;
+  --primary: #14281e;
+  --primary-foreground: #faf6f0;
+  --secondary: #f5efe6;
+  --secondary-foreground: #14281e;
+  --muted: #eee7da;
+  --muted-foreground: #5c6b60;
+  --accent: #f59e0b;
+  --accent-foreground: #14281e;
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: #faf6f0;
+  --border: #e3dccb;
+  --input: #e3dccb;
+  --ring: #8a9e85;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+/* --- Marquee ticker --- */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee-scroll 32s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* --- Floating crunch badges --- */
+@keyframes badge-pop {
+  0% {
+    transform: translateY(0) scale(0.6) rotate(var(--tilt, 0deg));
+    opacity: 0;
+  }
+  15% {
+    transform: translateY(-10px) scale(1.15) rotate(var(--tilt, 0deg));
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-90px) scale(0.95) rotate(var(--tilt, 0deg));
+    opacity: 0;
+  }
+}
+.badge-pop {
+  animation: badge-pop 1.15s ease-out forwards;
+}
+
+/* --- Pouch idle float + crunch shake --- */
+@keyframes pouch-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-0.6deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(0.6deg);
+  }
+}
+.pouch-float {
+  animation: pouch-float 4.5s ease-in-out infinite;
+}
+@keyframes pouch-crunch {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.04) rotate(-2deg);
+  }
+  55% {
+    transform: scale(0.97) rotate(2.5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+.pouch-crunch {
+  animation: pouch-crunch 0.42s ease-out;
+}
+
+/* --- Scanner laser line --- */
+@keyframes laser-scan {
+  0%,
+  100% {
+    top: 12%;
+    opacity: 0.9;
+  }
+  50% {
+    top: 86%;
+    opacity: 0.5;
+  }
+}
+.laser-line {
+  animation: laser-scan 2.1s ease-in-out infinite;
+}
+
+/* --- Tutorial scene bits --- */
+@keyframes ripple {
+  from {
+    transform: scale(0.3);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+.ripple {
+  animation: ripple 1.8s ease-out infinite;
+}
+@keyframes bubble-rise {
+  0% {
+    transform: translateY(0);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+}
+.bubble {
+  animation: bubble-rise 2.4s ease-in infinite;
+}
+
+/* --- Frosted glass (Coming Soon cards) --- */
+.glass-card {
+  background: color-mix(in srgb, #faf6f0 62%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in srgb, #14281e 14%, transparent);
+  box-shadow: 0 18px 40px -18px color-mix(in srgb, #14281e 35%, transparent);
+}
+
+/* --- Texture: subtle makhana speckle --- */
+.dot-grid {
+  background-image: radial-gradient(
+    color-mix(in srgb, #14281e 7%, transparent) 1.2px,
+    transparent 1.2px
+  );
+  background-size: 22px 22px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-cream);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-sage);
+  border-radius: 8px;
+}
+
+/* Small screens and reduced-motion accessibility. */
+html {
+  scroll-padding-top: 7rem;
+}
+body {
+  min-width: 320px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
